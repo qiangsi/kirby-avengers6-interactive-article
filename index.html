@@ -212,6 +212,13 @@ figure.viz.interactive .fig-head{cursor:zoom-in}
 .wall{display:flex;flex-wrap:wrap;gap:6px}
 .wall span{font-size:11px;padding:4px 9px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);color:var(--dim);cursor:pointer;transition:.15s}
 .wall span:hover,.wall span.lit{background:rgba(255,139,196,.18);border-color:var(--pink);color:var(--txt);transform:scale(1.06)}
+.wall-detail{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2);
+  display:flex;align-items:center;gap:14px;min-height:58px}
+.wall-detail .wd-no{font:800 15px/1 var(--mono);color:var(--pink);min-width:58px;letter-spacing:.02em}
+.wall-detail .wd-main{display:flex;flex-direction:column;gap:3px}
+.wall-detail .wd-main b{font-size:14px;color:var(--txt)}
+.wall-detail .wd-main small{font-size:11.5px;color:var(--dim);line-height:1.45}
+.wall span.on{outline:2px solid var(--gold);outline-offset:2px}
 .wall-stat{margin-top:12px;font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 /* interactive: kirby */
 .kirby-box{text-align:center;padding:16px 12px 8px}
@@ -744,8 +751,9 @@ const VIZ = {
   wall: () => ({
     title:'互动 · 74 人首发阵容墙', zoom:'互动角色墙：点亮《大乱斗 特别版》74 人首发的密度感',
     interactive:true,
-    html:`<p style="font-size:12px;color:var(--dim);margin:0 0 12px">点击任意编号体验「角色密度」（发光为已点亮）：</p>
+    html:`<p style="font-size:12px;color:var(--dim);margin:0 0 12px">点击任意编号查看对应角色（发光为已点亮）：</p>
       <div class="wall" id="wall"></div>
+      <div class="wall-detail" id="wallDetail"><span class="wd-no">No.--</span><div class="wd-main"><b>点击上方任一编号</b><small>查看《大乱斗 特别版》74 名常规参战角色及出处</small></div></div>
       <div class="wall-stat"><span id="wallCount">已点亮 0 / 74</span><span>首发角色规模 · 系列之最</span></div>`,
     cap:'把精力放在角色本身，数量才不会变成负担。'}),
 
@@ -806,6 +814,7 @@ function openLB(fig){
     ? '<img src="'+fig.querySelector('img').src+'" alt="封面概念图">'
     : (fig.querySelector('.fig-body') ? fig.querySelector('.fig-body').innerHTML : fig.innerHTML);
   lbContent.innerHTML = body + `<div class="lb-cap">${fig._zoom||''}</div>`;
+  if(typeof initWall==='function') initWall(lbContent);
   lbScale=1; applyLB();
   lb.classList.add('show');
   lb.querySelector('.lb-in').scrollTop=0;
@@ -895,12 +904,103 @@ document.getElementById('btnKirby').addEventListener('click',()=>{
   document.getElementById('cabinet').addEventListener('click',e=>{
     const c=e.target.closest('.case'); if(c) c.classList.toggle('open');
   });
-  const wall=document.getElementById('wall'), wCount=document.getElementById('wallCount');
-  for(let i=1;i<=74;i++){
-    const s=document.createElement('span'); s.textContent=i<=9?'0'+i:i; s.title='首发角色 #'+i;
-    s.addEventListener('click',()=>{s.classList.toggle('lit');const n=wall.querySelectorAll('.lit').length;wCount.textContent='已点亮 '+n+' / 74';});
-    wall.appendChild(s);
+  const ROSTER=[
+['01','马里奥','超级马里奥','编号 01，全系列门面'],
+['02','大金刚','大金刚','吨位担当'],
+['03','林克','塞尔达传说','沉默的勇者'],
+['04','萨姆斯','银河战士','装甲女猎人'],
+['04ε','暗黑萨姆斯','银河战士','同模换配色的回声斗士'],
+['05','耀西','耀西岛','从坐骑转正的恐龙'],
+['06','卡比','星之卡比','复制能力 · 复联6 头号候选人'],
+['07','福克斯','星际火狐','太空队长'],
+['08','皮卡丘','宝可梦','电气老鼠'],
+['09','路易吉','超级马里奥','绿色水管工'],
+['10','奈斯','地球冒险','招式全是 PSI'],
+['11','队长隼','F-ZERO','「Falcon Punch!」'],
+['12','胖丁','宝可梦','唱歌催眠全场'],
+['13','碧姬公主','超级马里奥','大乱斗X 里的「假公主」梗源头'],
+['13ε','黛西公主','超级马里奥','回声斗士'],
+['14','库巴','超级马里奥','龟王，压轴级重磅'],
+['15','冰雪兄妹','冰雪爬手','双人协同的冰棒搭档'],
+['16','希克','塞尔达传说','女忍者形态'],
+['17','塞尔达','塞尔达传说','与希克一体两面'],
+['18','马里奥医生','超级马里奥','胶囊与药瓶'],
+['19','皮丘','宝可梦','皮卡丘的幼年体'],
+['20','法尔科','星际火狐','福克斯的王牌僚机'],
+['21','马尔斯','火焰之纹章','圣剑英雄'],
+['21ε','露西娜','火焰之纹章','回声斗士'],
+['22','少年林克','塞尔达传说','时之笛时期的林克'],
+['23','加农多夫','塞尔达传说','用.captain 的诸刃'],
+['24','超梦','宝可梦','超能系传说'],
+['25','罗伊','火焰之纹章','封印之剑主角'],
+['25ε','克洛姆','火焰之纹章','回声斗士'],
+['26','Mr. Game & Watch','Game & Watch','二维剪影活化石'],
+['27','梅塔骑士','星之卡比','樱井亲儿子，强度被调侃「耍赖皮」'],
+['28','皮特','光之神话','天使战士'],
+['28ε','暗黑皮特','光之神话','回声斗士'],
+['29','零装萨姆斯','银河战士','卸甲后的近战身法'],
+['30','瓦力欧','瓦力欧','菱形脸反派主角'],
+['31','斯内克','合金装备','跨厂牌客串的里程碑'],
+['32','艾克','火焰之纹章','苍炎之轨迹主角'],
+['33-35','宝可梦训练师','宝可梦','妙蛙种子 / 杰尼龟 / 喷火龙，三位一体'],
+['36','迪迪刚','大金刚','大金刚的搭挡'],
+['37','卢卡斯','地球冒险',' Mother 3 主角'],
+['38','索尼克','索尼克','蓝色刺猬，竞速客串'],
+['39','帝帝帝大王','星之卡比','卡比的老对头'],
+['40','奥利玛','皮克敏','带着皮克敏军团出战'],
+['41','路卡利欧','宝可梦','波导之力'],
+['42','R.O.B.','R.O.B.','任天堂红白机周边复活'],
+['43','卡通林克','塞尔达传说','风之杖画风'],
+['44','沃尔夫','星际火狐','福克斯的宿敌'],
+['45','村民','动物森友会','拿斧头和弹弓的普通人'],
+['46','洛克人','洛克人','卡普空经典客串'],
+['47','Wii Fit 教练','Wii Fit','瑜伽平衡术'],
+['48','罗莎琳娜 & 卢玛','超级马里奥','银河女王与星仔'],
+['49','小马克','拳无虚发','一拳重心'],
+['50','甲贺忍蛙','宝可梦','水手里剑'],
+['51','Mii 格斗家','Mii 斗士','玩家自定义：格斗型'],
+['52','Mii 剑士','Mii 斗士','玩家自定义：剑士型'],
+['53','Mii 枪手','Mii 斗士','玩家自定义：枪手型'],
+['54','帕鲁迪娜','光之神话','女神亲自下场'],
+['55','吃豆人','吃豆人','街机活化石'],
+['56','罗宾','火焰之纹章','从者召唤术'],
+['57','修尔克','异度神剑','蒙大拿之眼'],
+['58','库巴 Jr.','超级马里奥','库巴之子，坐小飞艇'],
+['59','打鸭猎手','打鸭子','猎枪与三条猎犬'],
+['60','隆','街头霸王','波动拳跨厂牌'],
+['60ε','肯','街头霸王','回声斗士，升龙拳'],
+['61','克劳德','最终幻想 VII','毁灭剑，人气客串'],
+['62','可尔琳','火焰之纹章','龙族血脉'],
+['63','贝优妮塔','猎天使魔女','魔女时停'],
+['64','喷射战士','斯普拉遁','墨水涂地'],
+['65','雷德利','银河战士','太空海盗，粉丝票选第一'],
+['66','西蒙','恶魔城','鞭子与圣水'],
+['66ε','里希特','恶魔城','回声斗士'],
+['67','库鲁鲁王','大金刚','鳄鱼国王'],
+['68','西施惠','动物森友会','市政厅秘书'],
+['69','炽焰咆哮虎','宝可梦','常规参战最后一位']
+  ];
+  function initWall(root){
+    const wall=root.querySelector('#wall'), wCount=root.querySelector('#wallCount'), det=root.querySelector('#wallDetail');
+    if(!wall||wall.dataset.ready)return; wall.dataset.ready='1';
+    wall.innerHTML='';
+    ROSTER.forEach((r,i)=>{
+      const [no,name,series,note]=r;
+      const s=document.createElement('span');
+      s.textContent=no; s.title='No.'+no+' '+name+' · '+series;
+      s.addEventListener('click',e=>{
+        if(root!==document)e.stopPropagation();
+        s.classList.toggle('lit');
+        wall.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+        s.classList.add('on');
+        const n=wall.querySelectorAll('.lit').length;
+        wCount.textContent='已点亮 '+n+' / 74';
+        det.innerHTML='<span class="wd-no">No.'+no+'</span><div class="wd-main"><b>'+name+'</b><small>《'+series+'》 · '+note+'</small></div>';
+      });
+      wall.appendChild(s);
+    });
   }
+  initWall(document);
   const kbGo=document.getElementById('kbGo'); kbGo.addEventListener('click',kirbyAction);
   const poll=document.getElementById('poll'); const key='maodou_f6_poll';
   const votes=JSON.parse(localStorage.getItem(key)||'{"a":42,"b":31,"c":27}');
