@@ -1,0 +1,10 @@
+# 签名密钥与构建中间产物，不进仓库
+*.keystore
+signing-key-info.txt
+app-package.zip
+Readme.html
+assetlinks.json
+
+# WorkBuddy 内部标记与记忆
+.wbapp_*.genie
+.workbuddy/

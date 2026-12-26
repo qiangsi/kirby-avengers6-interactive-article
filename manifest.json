@@ -1,0 +1,11 @@
+{
+  "name": "星之卡比 × 复联6 · 互动图文",
+  "short_name": "卡比复联6",
+  "start_url": "/?sharecode=T7VHRCUZAO",
+  "display": "standalone",
+  "background_color": "#0a0d16",
+  "theme_color": "#0a0d16",
+  "icons": [
+    {"src": "/icon-512.png?sharecode=T7VHRCUZAO", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
