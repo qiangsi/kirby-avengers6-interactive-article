@@ -8,3 +8,5 @@ assetlinks.json
 # WorkBuddy 内部标记与记忆
 .wbapp_*.genie
 .workbuddy/
+
+*.miora
