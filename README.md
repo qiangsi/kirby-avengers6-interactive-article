@@ -37,6 +37,15 @@
 
 发布前校验：JS 语法（`node --check`）、图表定义与引用一致、线上资源 HTTP 200、二维码解码回原链接。
 
+## 在线访问
+
+- WorkBuddy 托管：https://kirby-avengers6-article.app.workbuddy.host/?sharecode=T7VHRCUZAO
+- GitHub Pages（公开仓库）：https://qiangsi.github.io/kirby-avengers6-interactive-article/
+
+页面为纯静态单文件，所有交互（查重滑块、手办柜、74 人阵容墙详情、卡比复制彩蛋、灯箱缩放、本地投票）均由前端 JS 完成，Pages 静态托管下完全可用；投票结果保存在浏览器 `localStorage`，不依赖后端。
+
+> 仓库已按要求设为公开；发布前已确认仓库内不含签名 keystore、Token 或明文凭据，脚本仅读取环境变量。
+
 ## 本地预览
 
 ```bash
